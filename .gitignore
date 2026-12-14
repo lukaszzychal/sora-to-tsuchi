@@ -17,3 +17,6 @@ docs/audit/shots/
 docs/references/stitch/
 # Screenshots of third-party sites (references only, not redistributed)
 docs/references/shots/
+# Variant screenshots live on Google Drive; original JPGs replaced by WebP
+docs/variants/shots/
+docs/variants/img/*.jpg

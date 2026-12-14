@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sora to Tsuchi: wariant A (Kanji na ladzie)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,300;0,400;1,300&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.hero { padding-top: 72px; overflow-x: clip; }
+.hero-grid { display: grid; gap: 32px; }
+.hero-media { position: relative; }
+.hero-media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 62% 50%; }
+.kanji { position: absolute; right: 4px; top: -28px; white-space: nowrap; writing-mode: vertical-rl; font: 500 120px/1 var(--mincho); color: var(--hinoki); mix-blend-mode: normal; text-shadow: 0 2px 24px rgb(18 19 20 / .6); letter-spacing: -.02em; }
+.hero h1 { font: 300 40px/1.12 var(--serif); margin: 12px 0 16px; max-width: 14ch; }
+.hero h1 em { font-style: italic; color: var(--hinoki); }
+.sub { color: var(--paper-muted); margin: 0 0 32px; }
+@media (min-width: 1024px) {
+  .hero { padding-top: 120px; }
+  .hero-grid { grid-template-columns: repeat(12, 1fr); align-items: end; min-height: calc(100vh - 160px); }
+  .hero-copy { grid-column: 1 / span 5; padding-bottom: 64px; }
+  .hero-media { grid-column: 6 / span 7; }
+  .hero-media img { aspect-ratio: 16/11; }
+  .kanji { right: auto; left: -64px; top: -48px; font-size: 176px; }
+  .hero h1 { font-size: 72px; }
+}
+</style></head><body>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="#"><span class="seal" aria-hidden="true">印</span><span class="brand-name">Sora to Tsuchi</span></a>
+  <nav class="nav" aria-label="Główna"><a href="#">Menu</a><a href="#">Ludzie i pochodzenie</a><a href="#">Rezerwacja</a></nav>
+  <span class="lang"><b>PL</b> / EN</span>
+</div></header>
+<main>
+
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="label">Omakase · Warszawa · 10 miejsc</p>
+    <h1>Wybierz swoje miejsce <em>przy ladzie.</em></h1>
+    <p class="sub">Dziesięć miejsc. Osiemnaście dań. Jeden szef kuchni.</p>
+    <a class="btn" href="#">Wybierz miejsce</a>
+  </div>
+  <figure class="hero-media" style="margin:0">
+    <img src="img/pov-center.webp" alt="Widok z miejsca przy jasnej drewnianej ladzie; szef kuchni pracuje w ciepłym świetle, reszta sali w półmroku">
+    <span class="kanji" aria-hidden="true">空と土</span>
+  </figure>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <p class="label">Ta pora roku · 72 mikropory</p>
+  <h2 class="h2">Trzy z osiemnastu dań tego wieczoru</h2>
+  <div class="dishes">
+    <article class="dish"><img src="img/otoro.webp" alt="Nigiri z otoro na ciemnym kamiennym talerzu, obok starte wasabi" loading="lazy"><p class="num">11</p><h3>Otoro, 12 dni dojrzewania</h3><p>Tłusty brzuch tuńczyka, świeże wasabi.</p></article>
+    <article class="dish"><img src="img/uni.webp" alt="Jeżowiec uni z kawiorem na chrupiącym norii" loading="lazy"><p class="num">03</p><h3>Uni z Hokkaido</h3><p>Jeżowiec, kawior, prażone nori.</p></article>
+    <article class="dish"><img src="img/dashi.webp" alt="Klarowny bulion dashi z rybą w czarnej misce" loading="lazy"><p class="num">07</p><h3>Kinki w dashi</h3><p>Ryba skalna, bulion z kombu, skórka yuzu.</p></article>
+  </div>
+  <p style="margin-top:40px"><a class="link" href="#">Całe menu, 18 dań</a></p>
+</div></section>
+<footer class="footer"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between">
+  <span>Sora to Tsuchi · Warszawa · wt–sob, 17:30 i 20:30</span>
+  <span class="demo">Demo: fikcyjna restauracja</span>
+</div></footer>
+</main>
+<div class="action-bar"><div><small>Najbliższa wolna tura</small><strong>czw., 20:30 · 3 miejsca</strong></div><a class="btn" href="#">Wybierz miejsce</a></div>
+</body></html>
