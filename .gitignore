@@ -15,3 +15,5 @@ docs/audit/shots/
 .astro/
 # Raw Stitch prototype HTML (contains placeholder press quotes); kept locally as reference only
 docs/references/stitch/
+# Screenshots of third-party sites (references only, not redistributed)
+docs/references/shots/
