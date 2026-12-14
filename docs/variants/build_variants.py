@@ -128,6 +128,12 @@ V['C'] = ("Reflektor na ladzie", """
 </section>
 """)
 
+V['D'] = ("Reflektor i kanji (A + C)", V['C'][1].replace(".seat-tag {", ".seat-tag { display: none;") + """
+.kanji { position: absolute; z-index: 1; right: var(--margin); top: 88px; writing-mode: vertical-rl; white-space: nowrap; font: 500 96px/1 var(--mincho); color: var(--hinoki); opacity: .92; animation: kanji-in 1.2s var(--enter) 1.1s both; }
+@keyframes kanji-in { from { opacity: 0; transform: translateY(-16px); } to { opacity: .92; transform: none; } }
+@media (min-width: 1024px) { .kanji { right: calc(var(--margin) + 24px); top: 120px; font-size: 168px; } }
+""", V['C'][2].replace('<span class="seat-tag">Twój widok · miejsce 05</span>', '<span class="kanji" aria-hidden="true">空と土</span>'))
+
 for k, (name, css, hero) in V.items():
     (out / f"variant-{k.lower()}.html").write_text(HEAD.format(key=k, name=name, css=css) + hero + LOWER)
     print("wrote", k)
