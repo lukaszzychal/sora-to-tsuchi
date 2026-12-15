@@ -110,6 +110,26 @@ export function pickSeats(occupied: readonly number[], party: number, clicked: n
   return { ok: false, reason: "no-room-together" };
 }
 
+/**
+ * The next block for the party when the guest steps through seats with ← / →.
+ * Walks the counter from the current first seat (wrapping round) and skips any candidate that
+ * would slide back onto the current block, so every press really moves somewhere.
+ */
+export function nextBlock(
+  occupied: readonly number[],
+  party: number,
+  current: readonly number[],
+  direction: 1 | -1,
+): number[] | null {
+  const from = Math.min(...current);
+  for (let i = 1; i < SEAT_COUNT; i++) {
+    const candidate = ((from - 1 + direction * i + SEAT_COUNT * 2) % SEAT_COUNT) + 1;
+    const result = pickSeats(occupied, party, candidate);
+    if (result.ok && result.seats[0] !== from) return result.seats;
+  }
+  return null;
+}
+
 /** First free block for the party, preferring the middle of the counter (best view of the chef). */
 export function suggestSeats(occupied: readonly number[], party: number): number[] | null {
   const byCentre = Array.from({ length: SEAT_COUNT }, (_, i) => i + 1).sort(

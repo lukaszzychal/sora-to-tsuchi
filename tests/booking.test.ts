@@ -4,6 +4,7 @@ import {
   buildMessage,
   isOpenDay,
   occupiedSeats,
+  nextBlock,
   pickSeats,
   quote,
   suggestSeats,
@@ -137,5 +138,25 @@ describe("validation and message", () => {
     expect(text).toContain("Skorupiaki");
     expect(text).toContain("1760 zł");
     expect(buildMessage(draft, "en")).toContain("Tea pairing");
+  });
+});
+
+describe("nextBlock (← / → beside the seat view)", () => {
+  it("moves a single guest to the next free seat", () => {
+    expect(nextBlock([6], 1, [5], 1)).toEqual([7]);
+  });
+
+  it("never returns the block the party already sits at, even at the end of the counter", () => {
+    // Party of two at 9–10: clicking 10 would slide back to 9–10, so → wraps to the start.
+    expect(nextBlock([], 2, [9, 10], 1)).toEqual([1, 2]);
+  });
+
+  it("goes backwards and skips blocks that do not fit", () => {
+    // Seats 4 and 7 taken: from 8–9 going ←, 7 is taken, so the next fitting block is 5–6.
+    expect(nextBlock([4, 7], 2, [8, 9], -1)).toEqual([5, 6]);
+  });
+
+  it("returns null when no other block fits", () => {
+    expect(nextBlock([1, 2, 3, 4, 6, 7, 8, 9, 10], 1, [5], 1)).toBeNull();
   });
 });
