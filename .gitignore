@@ -20,3 +20,7 @@ docs/references/shots/
 # Variant screenshots live on Google Drive; original JPGs replaced by WebP
 docs/variants/shots/
 docs/variants/img/*.jpg
+
+# Poly Haven CC0 assets and renders for the Blender scene (re-create with scene/fetch_assets.py)
+scene/assets/
+scene/out/
