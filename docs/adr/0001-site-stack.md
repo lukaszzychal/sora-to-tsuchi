@@ -1,6 +1,6 @@
 # 0001. Stack strony: Astro + TypeScript, sala 3D w czystym three.js, hosting Cloudflare Pages
 
-- Status: accepted (autor, 2026-12-15)
+- Status: accepted (autor, 2026-12-15); część „Sala 3D” zastąpiona przez [0002](0002-seat-view-blender-panoramas.md)
 - Data: 2026-12-15
 
 ## Kontekst
