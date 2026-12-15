@@ -43,11 +43,11 @@ Złoto ze Stitcha (`#E9C349`) usunięte: konkurowało z hinoki i dawało efekt �
 
 ### Typografia
 
-- **Nagłówki:** Noto Serif (300/400, kursywa do jednego słowa w haśle). Nazwa marki: kapitaliki z rozstrzeleniem 0,12 em.
-- **Tekst:** Plus Jakarta Sans 400/500, 16–17 px, interlinia 1,6, wiersz 60–72 znaki.
-- **Akcenty japońskie:** Shippori Mincho (tylko użyte znaki, subset), np. 空と土, nazwy dań, pieczęć.
+- **Nagłówki:** Noto Serif, tylko grubość 300, bez kursywy (zmiana z 2026-12-15 przy wdrożeniu: każdy dodatkowy plik fontu dla polskich znaków wydłużał pierwsze renderowanie o ok. 0,8 s w Lighthouse mobile; cytaty wyróżnia kreska, nie pochylenie). Nazwa marki: kapitaliki z rozstrzeleniem 0,12 em.
+- **Tekst:** Plus Jakarta Sans 400/600, 16–17 px, interlinia 1,6, wiersz 60–72 znaki.
+- **Akcenty japońskie:** Shippori Mincho 500, podzbiór tylko z użytymi znakami (`public/fonts/`, ok. 10 KB; test buildu pilnuje, by nowy znak nie wypadł z podzbioru), np. 空と土, nazwy dań, pieczęć.
 - **Skala (mobile → desktop):** tekst 16/17 px; etykiety 11–12 px wersalikami, rozstrzelenie 0,16 em; H2 28 → 40 px; H1 40 → 80 px (kontrast ~5×); pionowe kanji 120 → 220 px.
-- Fonty serwowane lokalnie (`@fontsource`), `font-display: swap`, preload tylko nagłówka.
+- Fonty serwowane lokalnie (`@fontsource` i własny podzbiór), `font-display: swap`, preload fontu nagłówka (H1 to element LCP) i kanji tylko na stronie głównej.
 
 ### Odstępy i siatka
 

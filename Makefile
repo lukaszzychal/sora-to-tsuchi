@@ -12,10 +12,12 @@ down:
 
 # Replace the echo lines with the project's real commands (npm run lint, composer lint, ...).
 lint:
-	@echo "no lint configured"
+	npx astro check
 
+# Unit tests (Vitest) and checks on the static build (node --test), which need a fresh build.
 test:
-	@echo "no tests configured"
+	npm run build
+	npm test
 
 # Local security/dependency audit; each tool is optional and skipped when missing.
 audit:
