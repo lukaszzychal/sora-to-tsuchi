@@ -26,12 +26,12 @@ test("no inline scripts (CSP script-src 'self')", () => {
   }
 });
 
-test("three.js is not loaded on the first view of the reservation page", () => {
+test("the 360° viewer is not loaded on the first view of the reservation page", () => {
   const html = read("rezerwacja/");
   const entries = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
   for (const src of entries) {
     const code = readFileSync(new URL(`../dist${src}`, import.meta.url), "utf8");
-    assert.doesNotMatch(code, /WebGLRenderer/, src);
+    assert.doesNotMatch(code, /gl_FragColor/, src);
   }
 });
 
@@ -45,5 +45,12 @@ test("every Japanese character on the site is in the Shippori Mincho subset", ()
     const text = read(page).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "");
     const missing = [...new Set(text.match(/[\u3040-\u30ff\u3400-\u9fff]/g) ?? [])].filter((ch) => !glyphs.has(ch));
     assert.deepEqual(missing, [], page);
+  }
+});
+
+test("every seat has its panorama", () => {
+  for (let seat = 1; seat <= 10; seat++) {
+    const name = `seat-${String(seat).padStart(2, "0")}.webp`;
+    assert.ok(existsSync(new URL(`../dist/panoramas/${name}`, import.meta.url)), name);
   }
 });

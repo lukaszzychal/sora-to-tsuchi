@@ -86,7 +86,7 @@ const seats = Array.from({ length: SEAT_COUNT }, (_, i) => i + 1);
 
         <div class="room" data-room>
           <div class="room-stage" data-room-stage hidden>
-            <canvas data-room-canvas role="img" aria-label={t.room3dLabel}></canvas>
+            <canvas data-room-canvas role="img" tabindex="0" aria-label={t.room3dLabel}></canvas>
             <div class="room-controls">
               <button type="button" class="btn btn-ghost icon" data-room-prev aria-label={t.prevSeat}>←</button>
               <p class="room-seat" data-room-seat aria-hidden="true"></p>
@@ -95,7 +95,7 @@ const seats = Array.from({ length: SEAT_COUNT }, (_, i) => i + 1);
             <p class="room-status" data-room-status aria-live="polite"></p>
           </div>
           <div class="room-fallback" data-room-fallback hidden>
-            <Photo name="pov-center" alt="" sizes="(min-width: 1024px) 60vw, 100vw" widths={[640, 1000]} />
+            <Photo name="room-seat-05" alt="" sizes="(min-width: 1024px) 60vw, 100vw" widths={[640, 1000]} />
             <p>{t.no3d}</p>
           </div>
           <button type="button" class="btn btn-ghost room-toggle" data-room-toggle aria-expanded="false" data-label-open={t.view3d} data-label-close={t.hide3d}>{t.view3d}</button>

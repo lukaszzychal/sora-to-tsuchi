@@ -1,9 +1,10 @@
-// Reservation page: one store drives the date list, the 2D seat map, the summary and the 3D room.
+// Reservation page: one store drives the date list, the 2D seat map, the summary and the 360° seat view.
 import {
   bookableDates,
   buildMessage,
   formatDate,
   occupiedSeats,
+  nextBlock,
   pickSeats,
   quote,
   suggestSeats,
@@ -13,10 +14,10 @@ import {
   type PairingId,
   type SeatingId,
 } from "../domain/booking";
-import { SEAT_COUNT, zoneOf, type Lang } from "../domain/restaurant";
+import { zoneOf, type Lang } from "../domain/restaurant";
 import { createStore } from "../domain/store";
 import { RESERVATION_COPY } from "../i18n/reservation";
-import type { RoomHandle } from "./room3d";
+import type { RoomHandle } from "./panorama";
 
 interface SeatState {
   date: string;
@@ -132,7 +133,7 @@ function initReservation(form: HTMLFormElement) {
   });
 
   // 3D room, loaded only on request
-  initRoom(store, choose, t);
+  initRoom(store, t);
 
   // Submit
   const errorSummary = $<HTMLElement>(".error-summary")!;
@@ -216,7 +217,6 @@ function webglAvailable(): boolean {
 
 function initRoom(
   store: ReturnType<typeof createStore<SeatState>>,
-  choose: (seat: number) => void,
   t: (typeof RESERVATION_COPY)[Lang],
 ) {
   const toggle = document.querySelector<HTMLButtonElement>("[data-room-toggle]")!;
@@ -235,15 +235,9 @@ function initRoom(
   };
 
   const step = (direction: 1 | -1) => {
-    const { occupied } = store.get();
-    let seat = focusSeat(store.get());
-    for (let i = 0; i < SEAT_COUNT; i++) {
-      seat = ((seat - 1 + direction + SEAT_COUNT) % SEAT_COUNT) + 1;
-      if (!occupied.includes(seat)) {
-        choose(seat);
-        return;
-      }
-    }
+    const { occupied, party, seats } = store.get();
+    const block = nextBlock(occupied, party, seats.length ? seats : [focusSeat(store.get())], direction);
+    if (block) store.set({ seats: block, notice: "" });
   };
   document.querySelector("[data-room-prev]")!.addEventListener("click", () => step(-1));
   document.querySelector("[data-room-next]")!.addEventListener("click", () => step(1));
@@ -269,20 +263,20 @@ function initRoom(
     }
     roomStatus.textContent = t.loading3d;
     try {
-      const { mountRoom } = await import("./room3d");
+      const { mountRoom } = await import("./panorama");
       room = mountRoom(canvas, {
-        onPickSeat: choose,
+        srcFor: (seat) => `/panoramas/seat-${String(seat).padStart(2, "0")}.webp`,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
       roomStatus.textContent = "";
       store.subscribe((state) => {
         const seat = focusSeat(state);
-        room?.update({ focus: seat, chosen: state.seats, occupied: state.occupied });
+        room?.update({ focus: seat });
         const zone = zoneOf(seat);
         seatLabel.textContent = `${t.seat} ${String(seat).padStart(2, "0")}${zone ? ` · ${zone.name[document.documentElement.lang === "en" ? "en" : "pl"]}` : ""}`;
       });
     } catch (error) {
-      console.error("3D room failed to load", error);
+      console.error("Seat view failed to load", error);
       stage.hidden = true;
       fallback.hidden = false;
     }
