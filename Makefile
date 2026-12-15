@@ -1,4 +1,4 @@
-.PHONY: up down lint test audit perf perf-ci check-template shots
+.PHONY: up down lint test audit perf perf-ci check-template shots deploy
 
 # Public files (checked everywhere). Process notes stay local only (see .git/info/exclude), so CI skips them.
 REQUIRED := README.md BRIEF.md DESIGN.md STYLE.md .editorconfig .gitignore .env.example docs/adr/0000-template.md docs/references docs/audit
@@ -44,3 +44,8 @@ shots:
 check-template:
 	@missing=0; files="$(REQUIRED)"; [ -n "$$CI" ] || files="$$files $(LOCAL_ONLY)"; for f in $$files; do [ -e "$$f" ] || { echo "missing: $$f"; missing=1; }; done; \
 	[ $$missing -eq 0 ] && echo "template OK" || exit 1
+
+# Cloudflare Pages (project sora-to-tsuchi, classic Pages). Needs `wrangler login`; wrangler 4 needs Node >= 22.19.
+deploy:
+	SITE_URL=https://sora-to-tsuchi.lukaszzychal.dev npm run build
+	npx wrangler pages deploy dist --project-name sora-to-tsuchi --branch main

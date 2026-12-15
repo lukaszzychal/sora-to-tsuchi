@@ -4,7 +4,7 @@ A website for a fictional omakase restaurant in Warsaw where guests book a speci
 
 Part of the portfolio series "From a business card site to SaaS". The brand, people, prices and reviews are fictional. This is a demo, not a real restaurant.
 
-> Status: R1 built and tested locally; not deployed yet. The planned address is https://sora-to-tsuchi.lukaszzychal.dev.
+> Live demo: https://sora-to-tsuchi.lukaszzychal.dev (not indexed by search engines).
 
 ## What it does
 
