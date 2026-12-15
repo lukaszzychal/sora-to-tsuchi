@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import {
+  bookableDates,
+  buildMessage,
+  isOpenDay,
+  occupiedSeats,
+  pickSeats,
+  quote,
+  suggestSeats,
+  validate,
+  type BookingDraft,
+} from "../src/domain/booking";
+
+const d = (iso: string) => new Date(`${iso}T12:00:00`);
+
+describe("opening days", () => {
+  it("is open Tuesday to Saturday and closed Sunday and Monday", () => {
+    // 2026-12-14 is a Monday.
+    expect(isOpenDay(d("2026-12-14"))).toBe(false);
+    expect(isOpenDay(d("2026-12-15"))).toBe(true);
+    expect(isOpenDay(d("2026-12-19"))).toBe(true);
+    expect(isOpenDay(d("2026-12-20"))).toBe(false);
+  });
+
+  it("lists only open days, starting tomorrow, within the booking window", () => {
+    const dates = bookableDates(d("2026-12-14"), 14);
+    expect(dates[0]).toBe("2026-12-15");
+    expect(dates).not.toContain("2026-12-14");
+    expect(dates).not.toContain("2026-12-20");
+    expect(dates).not.toContain("2026-12-21");
+    expect(dates.at(-1)! <= "2026-12-28").toBe(true);
+    expect(dates).toHaveLength(10);
+  });
+});
+
+describe("occupied seats (demo availability)", () => {
+  it("is deterministic for the same date and seating", () => {
+    expect(occupiedSeats("2026-12-18", "late")).toEqual(occupiedSeats("2026-12-18", "late"));
+  });
+
+  it("only returns valid seat numbers and never fills the whole counter", () => {
+    for (const date of bookableDates(d("2026-12-14"), 60)) {
+      for (const seating of ["early", "late"] as const) {
+        const taken = occupiedSeats(date, seating);
+        expect(taken.every((s) => s >= 1 && s <= 10)).toBe(true);
+        expect(new Set(taken).size).toBe(taken.length);
+        expect(taken.length).toBeLessThan(10);
+      }
+    }
+  });
+});
+
+describe("picking seats for a party", () => {
+  it("starts the block at the clicked seat when it fits", () => {
+    expect(pickSeats([], 2, 5)).toEqual({ ok: true, seats: [5, 6] });
+  });
+
+  it("shifts the block left when the clicked seat is at the end of the counter", () => {
+    expect(pickSeats([], 3, 10)).toEqual({ ok: true, seats: [8, 9, 10] });
+  });
+
+  it("keeps the party together around an occupied neighbour", () => {
+    // Seat 6 is taken, so a pair clicking 5 sits at 4–5.
+    expect(pickSeats([6], 2, 5)).toEqual({ ok: true, seats: [4, 5] });
+  });
+
+  it("refuses an occupied seat", () => {
+    expect(pickSeats([5], 1, 5)).toEqual({ ok: false, reason: "seat-taken" });
+  });
+
+  it("refuses when no free block of that size includes the clicked seat", () => {
+    // Only seats 4 and 5 are free around 5.
+    expect(pickSeats([3, 6], 3, 5)).toEqual({ ok: false, reason: "no-room-together" });
+  });
+
+  it("rejects party sizes outside 1–4 and seats outside the counter", () => {
+    expect(pickSeats([], 0, 5)).toEqual({ ok: false, reason: "invalid" });
+    expect(pickSeats([], 5, 5)).toEqual({ ok: false, reason: "invalid" });
+    expect(pickSeats([], 2, 11)).toEqual({ ok: false, reason: "invalid" });
+  });
+});
+
+describe("price", () => {
+  it("multiplies the menu and the pairing by the party size", () => {
+    expect(quote(2, "sake")).toEqual({ menu: 1380, pairing: 640, total: 2020 });
+    expect(quote(1, "none")).toEqual({ menu: 690, pairing: 0, total: 690 });
+  });
+});
+
+describe("suggested seats", () => {
+  it("prefers the middle of the counter", () => {
+    expect(suggestSeats([], 2)).toEqual([5, 6]);
+    expect(suggestSeats([5, 6], 1)).toEqual([4]);
+  });
+
+  it("returns null when the party cannot sit together", () => {
+    expect(suggestSeats([2, 4, 6, 8, 10], 2)).toBeNull();
+  });
+});
+
+describe("validation and message", () => {
+  const today = d("2026-12-14");
+  const freePair = suggestSeats(occupiedSeats("2026-12-18", "late"), 2)!;
+  const draft: BookingDraft = {
+    date: "2026-12-18",
+    seating: "late",
+    party: 2,
+    seats: freePair,
+    pairing: "tea",
+    allergens: ["shellfish"],
+    name: "Anna Nowak",
+    email: "anna@example.com",
+    notes: "Rocznica",
+  };
+
+  it("accepts a complete draft", () => {
+    expect(validate(draft, today)).toEqual([]);
+  });
+
+  it("requires seats matching the party size, a name and a valid e-mail", () => {
+    expect(validate({ ...draft, seats: [freePair[0]!] }, today)).toContain("seats");
+    expect(validate({ ...draft, seats: occupiedSeats("2026-12-18", "late").slice(0, 2) }, today)).toContain("seats");
+    expect(validate({ ...draft, name: "  " }, today)).toContain("name");
+    expect(validate({ ...draft, email: "anna@" }, today)).toContain("email");
+  });
+
+  it("rejects a date that is not bookable", () => {
+    expect(validate({ ...draft, date: "2026-12-20" }, today)).toContain("date");
+    expect(validate({ ...draft, date: "2026-02-30" }, today)).toContain("date");
+  });
+
+  it("builds a message with seats, time, pairing, allergies and total", () => {
+    const text = buildMessage(draft, "pl");
+    expect(text).toContain(freePair.map((n) => String(n).padStart(2, "0")).join(", "));
+    expect(text).toContain("20:30");
+    expect(text).toContain("Herbaty do dań");
+    expect(text).toContain("Skorupiaki");
+    expect(text).toContain("1760 zł");
+    expect(buildMessage(draft, "en")).toContain("Tea pairing");
+  });
+});
