@@ -13,7 +13,7 @@ import {
   type PairingId,
   type SeatingId,
 } from "../domain/booking";
-import { RESTAURANT, SEAT_COUNT, zoneOf, type Lang } from "../domain/restaurant";
+import { SEAT_COUNT, zoneOf, type Lang } from "../domain/restaurant";
 import { createStore } from "../domain/store";
 import { RESERVATION_COPY } from "../i18n/reservation";
 import type { RoomHandle } from "./room3d";
@@ -160,9 +160,6 @@ function initReservation(form: HTMLFormElement) {
 
     const message = buildMessage(draft, lang);
     messageBox.textContent = message;
-    const subject = `${t.label}: ${RESTAURANT.name}, ${draft.date}`;
-    $<HTMLAnchorElement>("[data-mail]")!.href =
-      `mailto:${RESTAURANT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
     dialog.showModal();
   });
 
