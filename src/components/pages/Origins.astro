@@ -1,0 +1,162 @@
+---
+import Base from "../../layouts/Base.astro";
+import Photo from "../Photo.astro";
+import { REGIONS, RESTAURANT, type Lang } from "../../domain/restaurant";
+import { ROUTES } from "../../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const regionAlt: Record<string, Record<Lang, string>> = {
+  hokkaido: { pl: "Jeżowiec uni z kawiorem na prażonym nori", en: "Uni with caviar on toasted nori" },
+  toyosu: { pl: "Pośrednik na targu oświetla latarką przekrój tuńczyka", en: "A market broker shining a torch on a tuna cross-section" },
+  izu: { pl: "Tarasowe uprawy wasabi zalane źródlaną wodą", en: "Terraced wasabi beds flooded with spring water" },
+  uji: { pl: "Mistrz herbaty ubija matchę bambusową miotełką", en: "A tea master whisking matcha with a bamboo whisk" },
+  sakai: { pl: "Kowal uderza młotem w rozgrzane ostrze", en: "A blacksmith hammering a glowing blade" },
+  bizen: { pl: "Nieszkliwione talerze i czarki z Bizen", en: "Unglazed Bizen plates and cups" },
+};
+
+const c = {
+  pl: {
+    label: "Ludzie i pochodzenie",
+    h1: "Od północy na południe",
+    lead: "Na ladę trafia to, co przygotowali ludzie, których znamy z imienia. Poniżej sześć miejsc w Japonii, z których przyjeżdżają ryby, noże, ceramika, wasabi i herbata.",
+    chefLabel: "Szef kuchni",
+    chefP: [
+      `${RESTAURANT.chef} uczył się przez jedenaście lat w Tokio i Kanazawie, zanim stanął za własną ladą. Do Warszawy przyjechał z jednym nożem z Sakai i zasadą, że menu układa się z tego, co jest najlepsze danego tygodnia.`,
+      "Przy ladzie mówi po japońsku, angielsku i coraz lepiej po polsku. Chętnie opowiada, skąd jest każda ryba.",
+    ],
+    chefAlt: "Szef kuchni przy ladzie z hinoki",
+    season: "Sezon",
+    materialsLabel: "Materiały sali",
+    materialsH2: "Drewno, papier i glina",
+    materials: [
+      { photo: "hinoki-grain", alt: "Słoje jasnego drewna hinoki z bliska", title: "Lada z hinoki", text: "Jeden pień cyprysu hinoki, nielakierowany. Codziennie przecierany wodą, z czasem ciemnieje." },
+      { photo: "washi-wall", alt: "Ręcznie czerpany papier washi z widocznymi włóknami", title: "Ściana z washi", text: "Ręcznie czerpany papier rozprasza światło lamp nad ladą i wycisza salę." },
+      { photo: "potter-hands", alt: "Dłonie garncarza formują mokrą glinę na kole", title: "Ceramika", text: "Talerze i czarki z Bizen. Żaden nie jest taki sam, bo wzór zostawia popiół w piecu." },
+    ],
+    demo: "Ludzie, pracownie i historie na tej stronie są fikcyjne (demo). Zdjęcia wygenerowało AI.",
+    cta: "Zobacz, co widać z twojego miejsca",
+  },
+  en: {
+    label: "People and origins",
+    h1: "From north to south",
+    lead: "What reaches the counter is made by people we know by name. Below are six places in Japan where our fish, knives, ceramics, wasabi and tea come from.",
+    chefLabel: "Chef",
+    chefP: [
+      `${RESTAURANT.chef} trained for eleven years in Tokyo and Kanazawa before standing behind his own counter. He came to Warsaw with one knife from Sakai and the rule that the menu is built from whatever is best that week.`,
+      "At the counter he speaks Japanese, English and more Polish every month, and he is happy to tell you where each fish comes from.",
+    ],
+    chefAlt: "The chef at the hinoki counter",
+    season: "Season",
+    materialsLabel: "Materials of the room",
+    materialsH2: "Wood, paper and clay",
+    materials: [
+      { photo: "hinoki-grain", alt: "Close-up of pale hinoki wood grain", title: "Hinoki counter", text: "A single unvarnished hinoki cypress trunk. Wiped with water every day, it darkens over time." },
+      { photo: "washi-wall", alt: "Handmade washi paper with visible fibres", title: "Washi wall", text: "Handmade paper softens the light above the counter and quiets the room." },
+      { photo: "potter-hands", alt: "A potter's hands shaping wet clay on a wheel", title: "Ceramics", text: "Plates and cups from Bizen. No two are alike, because the pattern is left by ash in the kiln." },
+    ],
+    demo: "The people, workshops and stories on this page are fictional (demo). The photos are AI-generated.",
+    cta: "See what your seat looks at",
+  },
+}[lang];
+---
+
+<Base lang={lang} page="origins">
+  <section class="intro">
+    <div class="wrap">
+      <p class="label">{c.label}</p>
+      <h1 class="h1">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <section class="section chef">
+    <div class="wrap chef-grid">
+      <Photo name="counter-chef" alt={c.chefAlt} eager sizes="(min-width: 1024px) 45vw, 100vw" widths={[480, 720, 1000]} />
+      <div class="chef-copy">
+        <p class="label">{c.chefLabel}</p>
+        <h2 class="h2">{RESTAURANT.chef}</h2>
+        {c.chefP.map((p) => <p class="lead">{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label={c.h1}>
+    <div class="wrap">
+      <ol class="regions">
+        {REGIONS.map((region, i) => (
+          <li class="region" data-reveal>
+            <div class="marker" aria-hidden="true">
+              <span class="ja">{region.ja}</span>
+            </div>
+            <div class="region-body">
+              <p class="label">{String(i + 1).padStart(2, "0")} · {region.name[lang]}</p>
+              <h2>{region.craft[lang]}</h2>
+              <p class="maker">{region.maker[lang]}</p>
+              <p class="lead">{region.story[lang]}</p>
+              <p class="season">{c.season}: {region.season[lang]}</p>
+            </div>
+            <Photo name={region.photo} alt={regionAlt[region.id]![lang]} sizes="(min-width: 1024px) 35vw, 100vw" widths={[480, 800]} class="region-img" />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section materials">
+    <div class="wrap">
+      <p class="label">{c.materialsLabel}</p>
+      <h2 class="h2">{c.materialsH2}</h2>
+      <div class="material-grid">
+        {c.materials.map((m) => (
+          <figure data-reveal>
+            <Photo name={m.photo} alt={m.alt} sizes="(min-width: 1024px) 30vw, 100vw" widths={[480, 800]} />
+            <figcaption><h3>{m.title}</h3><p>{m.text}</p></figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="demo">{c.demo}</p>
+      <a class="btn" href={ROUTES[lang].reservation}>{c.cta}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: 112px 0 24px; }
+  .intro .wrap { display: grid; gap: 20px; }
+  @media (min-width: 1024px) { .intro { padding: 160px 0 40px; } }
+
+  .chef-grid { display: grid; gap: 32px; }
+  .chef-grid :global(img) { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+  .chef-copy { display: grid; gap: 16px; align-content: center; }
+  @media (min-width: 1024px) { .chef-grid { grid-template-columns: 6fr 5fr; gap: 88px; } }
+
+  .regions { list-style: none; margin: 0; padding: 0; position: relative; }
+  .regions::before { content: ""; position: absolute; left: 23px; top: 0; bottom: 0; width: 1px; background: var(--ink-line); }
+  .region { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 16px 20px; padding: 32px 0; }
+  .marker { grid-row: 1 / span 2; display: flex; justify-content: center; }
+  .marker .ja { writing-mode: vertical-rl; background: var(--ink); color: var(--hinoki); font-size: 24px; padding: 8px 0; letter-spacing: 0.1em; }
+  .region-body { display: grid; gap: 10px; }
+  .region h2 { font-size: 26px; line-height: 1.25; }
+  .maker { color: var(--hinoki); font-family: var(--serif); }
+  .season { font-size: 14px; color: var(--stone); }
+  .region :global(.region-img) { grid-column: 2; }
+  .region :global(.region-img img) { aspect-ratio: 3 / 2; object-fit: cover; width: 100%; }
+  @media (min-width: 1024px) {
+    .regions::before { left: 39px; }
+    .region { grid-template-columns: 80px 6fr 5fr; gap: 0 64px; padding: 56px 0; align-items: center; }
+    .marker .ja { font-size: 32px; }
+    .region :global(.region-img) { grid-column: 3; grid-row: 1; }
+    .region h2 { font-size: 32px; }
+  }
+
+  .materials { border-top: 1px solid var(--ink-line); }
+  .material-grid { display: grid; gap: 40px; margin: 40px 0; }
+  .material-grid figure { margin: 0; }
+  .material-grid :global(img) { aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .material-grid h3 { font-size: 22px; margin: 16px 0 6px; }
+  .material-grid p { color: var(--paper-muted); }
+  .demo { color: var(--stone); font-size: 14px; margin-bottom: 24px; }
+  @media (min-width: 1024px) { .material-grid { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+</style>

@@ -1,0 +1,159 @@
+---
+import Base from "../../layouts/Base.astro";
+import Photo from "../Photo.astro";
+import { ACTS, ALLERGENS, COURSES, OMAKASE_PRICE_PLN, PAIRINGS, RESTAURANT, type Lang } from "../../domain/restaurant";
+import { ROUTES } from "../../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// One photo per act, placed after the act heading.
+const actPhoto: Record<string, { name: string; alt: Record<Lang, string> }> = {
+  sea: { name: "abalone", alt: { pl: "Abalone na parze w ciemnej glazurze na kamiennym talerzu", en: "Steamed abalone in a dark glaze on a stone plate" } },
+  fire: { name: "wagyu", alt: { pl: "Kostki wagyu z grilla na ceramicznym talerzu", en: "Grilled wagyu cubes on a ceramic plate" } },
+  nigiri: { name: "otoro", alt: { pl: "Nigiri z otoro na ciemnym kamiennym talerzu, obok starte wasabi", en: "Otoro nigiri on a dark stone plate with grated wasabi" } },
+};
+
+const c = {
+  pl: {
+    label: "Menu omakase · zima",
+    h1: `${RESTAURANT.courses} dań w pięciu aktach`,
+    lead: "Menu ustala szef, a ty tylko siadasz. Kolejność dań zmienia się z porą roku i z tym, co danego dnia przyleci z Japonii. Kolacja trwa około dwóch i pół godziny.",
+    heroAlt: "Szef kuchni kroi tuńczyka na mokrej desce z hinoki",
+    act: "Akt",
+    origin: "Pochodzenie",
+    priceH2: "Cena i parowanie",
+    menu: "Menu omakase, 18 dań",
+    perPerson: "za osobę",
+    allergensH: "Alergeny",
+    allergensP: "W menu są ryby, skorupiaki, mięczaki, gluten (sos sojowy) i sezam. Inne alergie podaj przy rezerwacji, a szef dostosuje dania.",
+    cta: "Wybierz miejsce przy ladzie",
+    seasonal: "Opisy dań są przykładowe: menu jest fikcyjne (demo).",
+  },
+  en: {
+    label: "Omakase menu · winter",
+    h1: `${RESTAURANT.courses} courses in five acts`,
+    lead: "The chef sets the menu; you just take your seat. The order changes with the season and with what arrives from Japan that day. Dinner takes about two and a half hours.",
+    heroAlt: "The chef slicing tuna on a wet hinoki board",
+    act: "Act",
+    origin: "Origin",
+    priceH2: "Price and pairing",
+    menu: "Omakase menu, 18 courses",
+    perPerson: "per person",
+    allergensH: "Allergens",
+    allergensP: "The menu contains fish, shellfish, molluscs, gluten (soy sauce) and sesame. Tell us about other allergies when booking and the chef will adapt the courses.",
+    cta: "Choose your counter seat",
+    seasonal: "Course descriptions are examples: the menu is fictional (demo).",
+  },
+}[lang];
+---
+
+<Base lang={lang} page="menu">
+  <section class="intro">
+    <div class="wrap intro-grid">
+      <div class="intro-copy">
+        <p class="label">{c.label}</p>
+        <h1 class="h1">{c.h1}</h1>
+        <p class="lead">{c.lead}</p>
+        <ol class="act-index">
+          {ACTS.map((act, i) => <li><a href={`#${act.id}`}><span>{["I", "II", "III", "IV", "V"][i]}</span> {act.name[lang]}</a></li>)}
+        </ol>
+      </div>
+      <Photo name="chef-slicing" alt={c.heroAlt} eager sizes="(min-width: 1024px) 45vw, 100vw" widths={[640, 1000]} class="intro-img" />
+    </div>
+  </section>
+
+  {ACTS.map((act, i) => (
+    <section class="act" id={act.id} aria-labelledby={`${act.id}-h`}>
+      <div class="wrap">
+        <h2 class="act-h" id={`${act.id}-h`}><span class="label">{c.act} {["I", "II", "III", "IV", "V"][i]}</span>{act.name[lang]}</h2>
+        {actPhoto[act.id] && (
+          <Photo name={actPhoto[act.id]!.name} alt={actPhoto[act.id]!.alt[lang]} sizes="(min-width: 1024px) 40vw, 100vw" widths={[480, 900]} class="act-img" />
+        )}
+        <ol class="courses">
+          {COURSES.filter((course) => course.act === act.id).map((course) => (
+            <li class="course" value={course.no} data-reveal>
+              <span class="no" aria-hidden="true">{pad(course.no)}</span>
+              <div>
+                <h3>{course.name[lang]} <span class="ja" lang="ja">{course.ja}</span></h3>
+                <p>{course.note[lang]}</p>
+                <p class="origin"><span class="sr-only">{c.origin}: </span>{course.origin[lang]}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+
+  <section class="section price">
+    <div class="wrap price-grid">
+      <div>
+        <h2 class="h2">{c.priceH2}</h2>
+        <dl class="prices">
+          <div><dt>{c.menu}</dt><dd>{OMAKASE_PRICE_PLN} zł <small>{c.perPerson}</small></dd></div>
+          {PAIRINGS.filter((p) => p.pricePln > 0).map((p) => (
+            <div><dt>{p.name[lang]}<small class="note">{p.note[lang]}</small></dt><dd>+{p.pricePln} zł <small>{c.perPerson}</small></dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="allergens">
+        <h3>{c.allergensH}</h3>
+        <p>{c.allergensP}</p>
+        <p class="tags">{ALLERGENS.map((a) => <span>{a.name[lang]}</span>)}</p>
+        <a class="btn" href={ROUTES[lang].reservation}>{c.cta}</a>
+        <p class="seasonal">{c.seasonal}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: 112px 0 48px; }
+  .intro-grid { display: grid; gap: 40px; }
+  .intro-copy { display: grid; gap: 20px; align-content: end; }
+  .intro-grid :global(.intro-img img) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+  .act-index { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .act-index a { display: inline-flex; gap: 8px; align-items: baseline; padding: 10px 0; color: var(--paper-muted); text-decoration: none; }
+  .act-index a:hover { color: var(--hinoki); }
+  .act-index span { font: 600 11px/1 var(--sans); letter-spacing: 0.14em; color: var(--stone); }
+  @media (min-width: 1024px) { .intro { padding: 160px 0 88px; } .intro-grid { grid-template-columns: 6fr 5fr; gap: 88px; } }
+
+  .act { padding: 48px 0; border-top: 1px solid var(--ink-line); }
+  .act-h { display: grid; gap: 8px; font-size: 32px; margin-bottom: 32px; }
+  .act :global(.act-img img) { aspect-ratio: 3 / 2; object-fit: cover; width: 100%; margin-bottom: 32px; }
+  .courses { list-style: none; margin: 0; padding: 0; display: grid; }
+  .course { display: grid; grid-template-columns: 72px 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--ink-line); }
+  .course:last-child { border-bottom: 0; }
+  .no { font: 300 48px/1 var(--serif); color: var(--hinoki); }
+  .course h3 { font-size: 22px; line-height: 1.3; margin-bottom: 6px; }
+  .course h3 .ja { font-size: 16px; color: var(--stone); margin-left: 6px; white-space: nowrap; }
+  .course p { color: var(--paper-muted); }
+  .course .origin { margin-top: 6px; font: 600 11px/1.4 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); }
+  @media (min-width: 1024px) {
+    .act { padding: 88px 0; }
+    .act .wrap { display: grid; grid-template-columns: 4fr 7fr; column-gap: 88px; }
+    .act-h { grid-column: 1; font-size: 48px; align-self: start; position: sticky; top: 40px; }
+    .act :global(.act-img) { grid-column: 1; grid-row: 2; }
+    .courses { grid-column: 2; grid-row: 1 / span 2; }
+    .course { grid-template-columns: 120px 1fr; padding: 28px 0; }
+    .no { font-size: 80px; }
+  }
+
+  .price { border-top: 1px solid var(--ink-line); background: var(--ink-raised); }
+  .price-grid { display: grid; gap: 48px; }
+  .prices { margin: 24px 0 0; }
+  .prices div { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--ink-line); }
+  .prices dt .note { display: block; color: var(--stone); font-size: 13px; }
+  .prices dd { margin: 0; font-family: var(--serif); font-size: 20px; white-space: nowrap; }
+  .prices dd small { font: 400 12px var(--sans); color: var(--stone); }
+  .allergens { display: grid; gap: 16px; align-content: start; }
+  .allergens h3 { font-size: 24px; }
+  .allergens p { color: var(--paper-muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span { border: 1px solid var(--ink-line); padding: 6px 10px; font-size: 13px; border-radius: 2px; }
+  .allergens .btn { justify-self: start; }
+  .seasonal { font-size: 13px; color: var(--stone) !important; }
+  @media (min-width: 1024px) { .price-grid { grid-template-columns: 1fr 1fr; gap: 88px; } }
+</style>

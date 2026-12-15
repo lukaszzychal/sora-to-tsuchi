@@ -1,0 +1,143 @@
+---
+import "@fontsource/noto-serif/latin-ext-300.css";
+import "@fontsource/plus-jakarta-sans/latin-ext-400.css";
+import "@fontsource/plus-jakarta-sans/latin-ext-600.css";
+import "@fontsource/noto-serif/latin-300.css";
+import "@fontsource/plus-jakarta-sans/latin-400.css";
+import "@fontsource/plus-jakarta-sans/latin-600.css";
+import "../styles/global.css";
+// Preload the headline font (Noto Serif 300) so the H1, the LCP element, renders in its final face early.
+import serifLatin from "@fontsource/noto-serif/files/noto-serif-latin-300-normal.woff2?url";
+import serifLatinExt from "@fontsource/noto-serif/files/noto-serif-latin-ext-300-normal.woff2?url";
+import type { Lang } from "../domain/restaurant";
+import { RESTAURANT } from "../domain/restaurant";
+import { ROUTES, UI, type PageId } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  page: PageId;
+  showActionBar?: boolean;
+}
+
+const { lang, page, showActionBar = true } = Astro.props;
+const t = UI[lang];
+const other: Lang = lang === "pl" ? "en" : "pl";
+const meta = t.meta[page];
+const canonical = new URL(ROUTES[lang][page], Astro.site);
+const alternate = (l: Lang) => new URL(ROUTES[l][page], Astro.site).href;
+const hubUrl = lang === "pl" ? "https://lukaszzychal.dev/pl/od-wizytowki-do-saas/" : "https://lukaszzychal.dev/en/od-wizytowki-do-saas/";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="alternate" hreflang="pl" href={alternate("pl")} />
+    <link rel="alternate" hreflang="en" href={alternate("en")} />
+    <link rel="alternate" hreflang="x-default" href={alternate("pl")} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
+    {lang === "pl" && <link rel="preload" href={serifLatinExt} as="font" type="font/woff2" crossorigin />}
+    {page === "home" && <link rel="preload" href="/fonts/shippori-mincho-500-subset.woff2" as="font" type="font/woff2" crossorigin />}
+    <meta name="theme-color" content="#121314" />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:locale" content={lang === "pl" ? "pl_PL" : "en_GB"} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="site-header" data-page={page}>
+      <div class="wrap bar">
+        <a class="brand" href={ROUTES[lang].home}>
+          <span class="seal ja" aria-hidden="true">土</span>
+          <span class="brand-name">{RESTAURANT.name}</span>
+          <span class="sr-only">, {RESTAURANT.meaning[lang]}</span>
+        </a>
+        <nav class="nav" aria-label={t.navLabel}>
+          <a href={ROUTES[lang].menu} aria-current={page === "menu" ? "page" : undefined}>{t.nav.menu}</a>
+          <a href={ROUTES[lang].origins} aria-current={page === "origins" ? "page" : undefined}>{t.nav.origins}</a>
+          <a href={ROUTES[lang].reservation} aria-current={page === "reservation" ? "page" : undefined}>{t.nav.reservation}</a>
+        </nav>
+        <a class="lang" href={ROUTES[other][page]} hreflang={other} lang={other} aria-label={`${other.toUpperCase()}: ${t.langSwitchLabel}`}>
+          {other.toUpperCase()}
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="footer-brand"><span class="ja" aria-hidden="true">{RESTAURANT.nameJa}</span> {RESTAURANT.name}</p>
+          <p>{RESTAURANT.address}</p>
+          <p>{t.hours}</p>
+        </div>
+        <nav class="footer-nav" aria-label={t.navLabel}>
+          <a href={ROUTES[lang].menu}>{t.nav.menu}</a>
+          <a href={ROUTES[lang].origins}>{t.nav.origins}</a>
+          <a href={ROUTES[lang].reservation}>{t.nav.reservation}</a>
+        </nav>
+        <div class="footer-demo">
+          <p class="demo-badge">{t.demo}</p>
+          <p>{t.demoNote}</p>
+          <p><a href={hubUrl}>{t.footerHub}</a></p>
+        </div>
+      </div>
+    </footer>
+
+    {
+      showActionBar && (
+        <div class="action-bar">
+          <div>
+            <small>{t.nextSeating}</small>
+            <strong data-next-seating>{t.hours}</strong>
+          </div>
+          <a class="btn" href={ROUTES[lang].reservation}>{t.chooseSeat}</a>
+        </div>
+      )
+    }
+    <script>
+      import "../scripts/site.ts";
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header { position: absolute; inset: 0 0 auto; z-index: 10; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
+  .seal { width: 28px; height: 28px; background: var(--cinnabar); color: #fff; display: grid; place-items: center; font-size: 17px; line-height: 1; border-radius: 2px; }
+  .brand-name { font: 400 14px/1 var(--serif); letter-spacing: 0.14em; text-transform: uppercase; }
+  .nav { display: none; gap: 36px; }
+  .nav a { text-decoration: none; font: 600 12px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-muted); padding: 14px 0; }
+  .nav a:hover, .nav a[aria-current="page"] { color: var(--hinoki); }
+  .lang { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: flex-end; font: 600 12px/1 var(--sans); letter-spacing: 0.12em; color: var(--paper-muted); text-decoration: none; }
+  .lang:hover { color: var(--hinoki); }
+  @media (min-width: 1024px) { .nav { display: flex; } }
+
+  .site-footer { border-top: 1px solid var(--ink-line); padding: 48px 0; color: var(--stone); font-size: 14px; }
+  .footer-grid { display: grid; gap: 32px; }
+  .footer-grid p + p { margin-top: 4px; }
+  .footer-brand { color: var(--paper); font-family: var(--serif); font-size: 18px; }
+  .footer-brand .ja { color: var(--hinoki); margin-right: 6px; }
+  .footer-nav { display: flex; flex-direction: column; gap: 4px; }
+  .footer-nav a { color: var(--paper-muted); text-decoration: none; padding: 6px 0; }
+  .footer-nav a:hover { color: var(--hinoki); }
+  .footer-demo a { color: var(--paper-muted); }
+  .demo-badge { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid var(--ink-line); padding: 6px 8px; border-radius: 2px; margin-bottom: 8px; }
+  @media (min-width: 1024px) { .footer-grid { grid-template-columns: 1.2fr 1fr 1.4fr; } }
+
+  .action-bar { position: fixed; inset: auto 0 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--margin) calc(12px + env(safe-area-inset-bottom)); background: rgb(18 19 20 / 0.96); border-top: 1px solid var(--ink-line); }
+  .action-bar small { display: block; color: var(--stone); font-size: 12px; }
+  .action-bar strong { font-weight: 500; font-size: 14px; }
+  @media (min-width: 1024px) { .action-bar { display: none; } }
+</style>

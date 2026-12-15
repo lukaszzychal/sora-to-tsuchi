@@ -1,0 +1,82 @@
+/* Shippori Mincho (OFL) subset: only the kanji and kana used on the site (public/fonts/shippori-mincho-glyphs.txt).
+   Re-run the subset when copy gains new Japanese characters; tests/build.test.mjs fails if one is missing. */
+@font-face {
+  font-family: "Shippori Mincho";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/shippori-mincho-500-subset.woff2") format("woff2");
+}
+
+/* Tokens from DESIGN.md. Mobile-first: base styles target 390 px, wider screens extend. */
+:root {
+  --ink: #121314;
+  --ink-raised: #1b1c1d;
+  --ink-line: rgb(156 142 130 / 0.28);
+  --paper: #e3e2e3;
+  --paper-muted: #d3c4b7;
+  --stone: #9c8e82;
+  --hinoki: #ecbe8e;
+  --hinoki-deep: #c49a6c;
+  --cinnabar: #bd382b;
+  --curtain: cubic-bezier(0.65, 0, 0.35, 1);
+  --enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --serif: "Noto Serif", Georgia, serif;
+  --sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --mincho: "Shippori Mincho", "Noto Serif JP", serif;
+  --margin: 20px;
+  --bar: 76px;
+}
+@media (min-width: 1024px) {
+  :root { --margin: 64px; --bar: 0px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ink); color: var(--paper); scroll-padding-top: 80px; }
+body { margin: 0; font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; padding-bottom: var(--bar); }
+@media (min-width: 1024px) { body { font-size: 17px; } }
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--hinoki); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 300; margin: 0; }
+p { margin: 0; }
+
+.wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--margin); }
+.label { font: 600 11px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
+.lead { color: var(--paper-muted); max-width: 60ch; }
+.h1 { font-size: 40px; line-height: 1.12; }
+.h2 { font-size: 28px; line-height: 1.25; }
+@media (min-width: 1024px) { .h1 { font-size: 72px; } .h2 { font-size: 40px; } }
+.ja { font-family: var(--mincho); font-weight: 500; }
+.section { padding: 64px 0; }
+@media (min-width: 1024px) { .section { padding: 104px 0; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+  background: var(--hinoki-deep); color: var(--ink); border: 0; cursor: pointer; text-decoration: none;
+  font: 600 12px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; border-radius: 2px;
+  transition: background 0.16s var(--enter);
+}
+.btn:hover { background: var(--hinoki); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px var(--ink-line); }
+.btn-ghost:hover { background: var(--ink-raised); }
+.link { color: var(--hinoki); font: 600 12px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; text-underline-offset: 6px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 200; background: var(--hinoki); color: var(--ink); padding: 12px 16px; }
+.skip:focus { top: 8px; }
+
+/* Content below the fold reveals like a curtain; only when JS is running (class set by site.ts). */
+.js [data-reveal] { opacity: 0; clip-path: inset(0 0 12% 0); transition: opacity 0.48s var(--enter), clip-path 0.9s var(--curtain); }
+.js [data-reveal].is-visible { opacity: 1; clip-path: inset(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js [data-reveal] { opacity: 1; clip-path: none; }
+}

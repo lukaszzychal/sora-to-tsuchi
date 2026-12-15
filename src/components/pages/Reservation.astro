@@ -1,0 +1,290 @@
+---
+import Base from "../../layouts/Base.astro";
+import Photo from "../Photo.astro";
+import { ALLERGENS, MAX_PARTY, PAIRINGS, RESTAURANT, SEATINGS, SEAT_COUNT, SEAT_ZONES, type Lang } from "../../domain/restaurant";
+import { RESERVATION_COPY } from "../../i18n/reservation";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = RESERVATION_COPY[lang];
+const pad = (n: number) => String(n).padStart(2, "0");
+const seats = Array.from({ length: SEAT_COUNT }, (_, i) => i + 1);
+---
+
+<Base lang={lang} page="reservation" showActionBar={false}>
+  <section class="intro">
+    <div class="wrap">
+      <p class="label">{t.label}</p>
+      <h1 class="h1">{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <noscript><p class="nojs">{t.noJs} <a href={`mailto:${RESTAURANT.email}`}>{RESTAURANT.email}</a></p></noscript>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <form id="booking" class="booking" novalidate data-lang={lang}>
+      <div class="error-summary" role="alert" hidden tabindex="-1">
+        <p>{t.errorSummary}</p>
+        <ul></ul>
+      </div>
+
+      <fieldset class="step">
+        <legend><span class="step-no">1</span>{t.step1}</legend>
+        <div class="field">
+          <label for="date">{t.date}</label>
+          <select id="date" name="date" required aria-describedby="date-error"></select>
+          <p class="field-error" id="date-error" hidden></p>
+        </div>
+        <fieldset class="choice">
+          <legend>{t.seating}</legend>
+          <div class="segmented">
+            {SEATINGS.map((s, i) => (
+              <label><input type="radio" name="seating" value={s.id} checked={i === 1} /><span>{s.time}<small>{s.label[lang]}</small></span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="choice">
+          <legend>{t.party}</legend>
+          <div class="segmented party">
+            {Array.from({ length: MAX_PARTY }, (_, i) => (
+              <label><input type="radio" name="party" value={i + 1} checked={i === 1} /><span>{i + 1}</span></label>
+            ))}
+          </div>
+          <p class="hint">{t.partyHint}</p>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="step" id="sala">
+        <legend><span class="step-no">2</span>{t.step2}</legend>
+        <div class="map" aria-describedby="seat-status">
+          <p class="chef-mark"><span class="ja" aria-hidden="true">板前</span>{t.chef}</p>
+          <div class="kitchen" aria-hidden="true"></div>
+          <div class="counter"><span class="sr-only">{t.counter}</span></div>
+          <ol class="seats">
+            {seats.map((n) => (
+              <li>
+                <button type="button" class="seat" data-seat={n} aria-pressed="false" aria-label={`${t.seat} ${pad(n)}`}>
+                  <span>{pad(n)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <ol class="zones" aria-hidden="true">
+            {SEAT_ZONES.map((z) => <li>{z.name[lang]}</li>)}
+          </ol>
+        </div>
+        <ul class="legend" aria-hidden="true">
+          <li><i class="free"></i>{t.legendFree}</li>
+          <li><i class="taken"></i>{t.legendTaken}</li>
+          <li><i class="chosen"></i>{t.legendChosen}</li>
+        </ul>
+        <div class="seat-info">
+          <p id="seat-status" class="seat-status" aria-live="polite">{t.noSeat}</p>
+          <p class="zone-view" data-zone-view></p>
+          <p class="field-error" id="seats-error" hidden></p>
+        </div>
+
+        <div class="room" data-room>
+          <div class="room-stage" data-room-stage hidden>
+            <canvas data-room-canvas role="img" aria-label={t.room3dLabel}></canvas>
+            <div class="room-controls">
+              <button type="button" class="btn btn-ghost icon" data-room-prev aria-label={t.prevSeat}>←</button>
+              <p class="room-seat" data-room-seat aria-hidden="true"></p>
+              <button type="button" class="btn btn-ghost icon" data-room-next aria-label={t.nextSeat}>→</button>
+            </div>
+            <p class="room-status" data-room-status aria-live="polite"></p>
+          </div>
+          <div class="room-fallback" data-room-fallback hidden>
+            <Photo name="pov-center" alt="" sizes="(min-width: 1024px) 60vw, 100vw" widths={[640, 1000]} />
+            <p>{t.no3d}</p>
+          </div>
+          <button type="button" class="btn btn-ghost room-toggle" data-room-toggle aria-expanded="false" data-label-open={t.view3d} data-label-close={t.hide3d}>{t.view3d}</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step-no">3</span>{t.step3}</legend>
+        <fieldset class="choice">
+          <legend>{t.pairing}</legend>
+          <div class="pairings">
+            {PAIRINGS.map((p, i) => (
+              <label class="pairing">
+                <input type="radio" name="pairing" value={p.id} checked={i === 2} />
+                <span><strong>{p.name[lang]}</strong><small>{p.note[lang]}</small></span>
+                <em>{p.pricePln ? `+${p.pricePln} zł / ${t.perPerson}` : "0 zł"}</em>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="choice">
+          <legend>{t.allergens}</legend>
+          <div class="checks">
+            {ALLERGENS.map((a) => (
+              <label><input type="checkbox" name="allergens" value={a.id} /><span>{a.name[lang]}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="notes">{t.allergensOther}</label>
+          <textarea id="notes" name="notes" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="field">
+          <label for="name">{t.name}</label>
+          <input id="name" name="name" autocomplete="name" required maxlength="80" aria-describedby="name-error" />
+          <p class="field-error" id="name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="email">{t.email}</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="email-error" />
+          <p class="field-error" id="email-error" hidden></p>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="summary" aria-labelledby="summary-h">
+      <h2 id="summary-h" class="summary-h">{t.summary}</h2>
+      <dl class="summary-list">
+        <div><dt>{t.date}</dt><dd data-sum="date">—</dd></div>
+        <div><dt>{t.seat}</dt><dd data-sum="seats">—</dd></div>
+        <div><dt data-sum="menu-label">{t.menuLine(2)}</dt><dd data-sum="menu">—</dd></div>
+        <div><dt data-sum="pairing-label">{t.pairingLine(2)}</dt><dd data-sum="pairing">—</dd></div>
+        <div class="total"><dt>{t.total}</dt><dd data-sum="total">—</dd></div>
+      </dl>
+      <button type="submit" form="booking" class="btn submit">{t.submit}</button>
+      <p class="pay-note">{t.payNote}</p>
+    </aside>
+  </div>
+
+  <div class="mobile-bar">
+    <div><small>{t.total}</small><strong data-sum="total-bar">—</strong></div>
+    <button type="submit" form="booking" class="btn">{t.submit}</button>
+  </div>
+
+  <dialog class="done" data-done aria-labelledby="done-h">
+    <h2 id="done-h" class="h2">{t.doneH}</h2>
+    <p>{t.doneP}</p>
+    <pre data-done-message></pre>
+    <div class="done-actions">
+      <button type="button" class="btn" data-copy data-copied={t.copied}>{t.copy}</button>
+      <a class="btn btn-ghost" data-mail href={`mailto:${RESTAURANT.email}`}>{t.mail}</a>
+      <button type="button" class="btn btn-ghost" data-close>{t.again}</button>
+    </div>
+  </dialog>
+
+  <script>
+    import "../../scripts/reservation.ts";
+  </script>
+</Base>
+
+<style>
+  .intro { padding: 112px 0 32px; }
+  .intro .wrap { display: grid; gap: 16px; }
+  .nojs { color: var(--hinoki); }
+  @media (min-width: 1024px) { .intro { padding: 160px 0 48px; } }
+
+  .layout { display: grid; gap: 40px; padding-bottom: 64px; }
+  @media (min-width: 1024px) { .layout { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 64px; align-items: start; padding-bottom: 104px; } }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .step { display: grid; gap: 24px; padding: 32px 0; border-top: 1px solid var(--ink-line); }
+  .step > legend { display: flex; align-items: center; gap: 12px; font: 300 26px/1.2 var(--serif); padding: 0; margin-bottom: 24px; float: left; width: 100%; }
+  .step > legend + * { clear: both; }
+  .step-no { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--hinoki-deep); color: var(--hinoki); font: 600 13px/1 var(--sans); border-radius: 999px; flex: none; }
+  .choice > legend, .field label { font: 600 12px/1.4 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-muted); margin-bottom: 10px; padding: 0; }
+  .field { display: grid; gap: 8px; }
+  .field label { margin: 0; }
+  select, input:not([type="radio"]):not([type="checkbox"]), textarea {
+    width: 100%; min-height: 48px; padding: 12px 14px; background: var(--ink-raised); color: var(--paper);
+    border: 1px solid var(--ink-line); border-radius: 2px; font: 400 16px/1.4 var(--sans);
+  }
+  select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--hinoki); outline-offset: 0; border-color: transparent; }
+  [aria-invalid="true"] { border-color: var(--cinnabar) !important; }
+  .field-error { color: #f2a196; font-size: 14px; }
+  .hint { margin-top: 8px; font-size: 14px; color: var(--stone); }
+
+  .segmented { display: flex; gap: 8px; flex-wrap: wrap; }
+  .segmented label, .checks label { position: relative; }
+  .segmented input, .checks input, .pairing input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .segmented span { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 8px 16px; border: 1px solid var(--ink-line); border-radius: 2px; cursor: pointer; font-family: var(--serif); font-size: 18px; text-align: center; }
+  .segmented small { display: block; font: 400 12px/1.2 var(--sans); color: var(--stone); }
+  .segmented input:checked + span { background: var(--hinoki-deep); color: var(--ink); border-color: var(--hinoki-deep); }
+  .segmented input:checked + span small { color: var(--ink); }
+  .segmented input:focus-visible + span, .checks input:focus-visible + span, .pairing input:focus-visible ~ span { outline: 2px solid var(--hinoki); outline-offset: 2px; }
+  .party span { min-width: 56px; }
+
+  .map { position: relative; padding: 16px 0 0; }
+  .chef-mark { display: flex; justify-content: center; align-items: center; gap: 8px; font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); }
+  .chef-mark .ja { color: var(--hinoki); font-size: 14px; letter-spacing: 0; }
+  .kitchen { height: 28px; margin: 8px 12% 0; border: 1px dashed var(--ink-line); border-bottom: 0; }
+  .counter { height: 14px; background: linear-gradient(90deg, #b98d5f, var(--hinoki) 50%, #b98d5f); border-radius: 2px; }
+  .seats { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+  .seat { width: 100%; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--stone); background: transparent; color: var(--paper); border-radius: 999px 999px 4px 4px; font: 600 12px/1 var(--sans); cursor: pointer; transition: background 0.16s var(--enter), transform 0.16s var(--enter); }
+  .seat:hover:not([aria-disabled="true"]) { background: var(--ink-raised); transform: translateY(-2px); }
+  .seat[aria-disabled="true"] { border-color: transparent; background: #2a2b2c; color: #8a8077; cursor: not-allowed; text-decoration: line-through; }
+  .seat[aria-pressed="true"] { background: var(--hinoki); border-color: var(--hinoki); color: var(--ink); }
+  .zones { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .zones li { text-align: center; font-size: 11px; line-height: 1.3; color: var(--stone); border-top: 1px solid var(--ink-line); padding-top: 6px; }
+  @media (min-width: 1024px) { .seats { gap: 10px; } .seat { min-height: 56px; font-size: 13px; } .zones { gap: 10px; } .zones li { font-size: 12px; } }
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; font-size: 13px; color: var(--stone); }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .legend i { width: 14px; height: 14px; border-radius: 999px; border: 1px solid var(--stone); }
+  .legend .taken { background: #2a2b2c; border-color: #2a2b2c; }
+  .legend .chosen { background: var(--hinoki); border-color: var(--hinoki); }
+  .seat-info { display: grid; gap: 6px; min-height: 72px; }
+  .seat-status { font-family: var(--serif); font-size: 20px; }
+  .zone-view { color: var(--paper-muted); }
+
+  .room { display: grid; gap: 16px; }
+  .room-stage { position: relative; background: #0b0b0c; }
+  .room-stage canvas { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; cursor: grab; }
+  .room-stage canvas:active { cursor: grabbing; }
+  @media (min-width: 1024px) { .room-stage canvas { aspect-ratio: 16 / 9; } }
+  .room-controls { position: absolute; inset: auto 12px 12px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+  .room-controls .btn { pointer-events: auto; background: rgb(18 19 20 / 0.8); min-width: 48px; padding: 0; font-size: 18px; }
+  .room-seat { font: 600 12px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; background: rgb(18 19 20 / 0.8); padding: 10px 12px; }
+  .room-status { position: absolute; inset: 12px 12px auto; font-size: 14px; color: var(--paper-muted); pointer-events: none; }
+  .room-status:empty { display: none; }
+  .room-fallback { display: grid; gap: 12px; }
+  .room-fallback p { color: var(--paper-muted); }
+  .room-toggle { justify-self: start; }
+
+  .pairings { display: grid; gap: 8px; }
+  .pairing { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 1px solid var(--ink-line); border-radius: 2px; cursor: pointer; }
+  .pairing span { display: grid; flex: 1; }
+  .pairing small { color: var(--stone); font-size: 13px; }
+  .pairing em { font-style: normal; font-family: var(--serif); white-space: nowrap; }
+  .pairing:has(input:checked) { border-color: var(--hinoki-deep); background: var(--ink-raised); box-shadow: inset 3px 0 0 var(--hinoki-deep); }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .checks span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink-line); border-radius: 2px; cursor: pointer; }
+  .checks input:checked + span { border-color: var(--hinoki-deep); color: var(--hinoki); }
+  .checks input:checked + span::before { content: "✓"; margin-right: 8px; }
+
+  .error-summary { border: 1px solid var(--cinnabar); padding: 16px; margin-bottom: 8px; }
+  .error-summary ul { margin: 8px 0 0; padding-left: 18px; }
+  .error-summary a { color: #f2a196; }
+
+  .summary { display: none; }
+  @media (min-width: 1024px) {
+    .summary { display: grid; gap: 20px; position: sticky; top: 32px; padding: 28px; background: var(--ink-raised); border-top: 3px solid var(--hinoki-deep); }
+  }
+  .summary-h { font-size: 24px; }
+  .summary-list { margin: 0; display: grid; }
+  .summary-list div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--ink-line); font-size: 15px; }
+  .summary-list dt { color: var(--paper-muted); }
+  .summary-list dd { margin: 0; text-align: right; }
+  .summary-list .total { border-bottom: 0; padding-top: 16px; }
+  .summary-list .total dd { font: 400 26px/1 var(--serif); color: var(--hinoki); }
+  .submit { width: 100%; }
+  .pay-note { font-size: 13px; color: var(--stone); }
+
+  .mobile-bar { position: fixed; inset: auto 0 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--margin) calc(12px + env(safe-area-inset-bottom)); background: rgb(18 19 20 / 0.96); border-top: 1px solid var(--ink-line); }
+  .mobile-bar small { display: block; color: var(--stone); font-size: 12px; }
+  .mobile-bar strong { font: 400 20px/1.2 var(--serif); color: var(--hinoki); }
+  @media (min-width: 1024px) { .mobile-bar { display: none; } }
+
+  .done { max-width: 560px; width: calc(100% - 32px); background: var(--ink-raised); color: var(--paper); border: 1px solid var(--ink-line); border-top: 3px solid var(--hinoki-deep); padding: 28px; }
+  .done::backdrop { background: rgb(0 0 0 / 0.7); }
+  .done > p { color: var(--paper-muted); margin: 12px 0 16px; }
+  .done pre { white-space: pre-wrap; font: 400 14px/1.6 var(--sans); background: var(--ink); padding: 16px; border: 1px solid var(--ink-line); margin: 0 0 20px; }
+  .done-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
