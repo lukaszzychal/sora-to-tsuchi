@@ -20,6 +20,7 @@ const c = {
     label: "Menu omakase · zima",
     h1: `${RESTAURANT.courses} dań w pięciu aktach`,
     lead: "Menu ustala szef, a ty tylko siadasz. Kolejność dań zmienia się z porą roku i z tym, co danego dnia przyleci z Japonii. Kolacja trwa około dwóch i pół godziny.",
+    acts: "Kolacja ma pięć części, jak przedstawienie: od małych przystawek, przez surowe ryby, grill i nigiri, do zupy i herbaty.",
     heroAlt: "Szef kuchni kroi tuńczyka na mokrej desce z hinoki",
     act: "Akt",
     origin: "Pochodzenie",
@@ -35,6 +36,7 @@ const c = {
     label: "Omakase menu · winter",
     h1: `${RESTAURANT.courses} courses in five acts`,
     lead: "The chef sets the menu; you just take your seat. The order changes with the season and with what arrives from Japan that day. Dinner takes about two and a half hours.",
+    acts: "Dinner has five parts, like a play: from small starters, through raw fish, the grill and nigiri, to soup and tea.",
     heroAlt: "The chef slicing tuna on a wet hinoki board",
     act: "Act",
     origin: "Origin",
@@ -56,6 +58,7 @@ const c = {
         <p class="label">{c.label}</p>
         <h1 class="h1">{c.h1}</h1>
         <p class="lead">{c.lead}</p>
+        <p class="acts-note">{c.acts}</p>
         <ol class="act-index">
           {ACTS.map((act, i) => <li><a href={`#${act.id}`}><span>{["I", "II", "III", "IV", "V"][i]}</span> {act.name[lang]}</a></li>)}
         </ol>
@@ -114,6 +117,7 @@ const c = {
   .intro-grid { display: grid; gap: 40px; }
   .intro-copy { display: grid; gap: 20px; align-content: end; }
   .intro-grid :global(.intro-img img) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+  .acts-note { margin: 16px 0 0; color: var(--paper); }
   .act-index { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .act-index a { display: inline-flex; gap: 8px; align-items: baseline; padding: 10px 0; color: var(--paper-muted); text-decoration: none; }
   .act-index a:hover { color: var(--hinoki); }

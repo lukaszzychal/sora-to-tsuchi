@@ -7,6 +7,9 @@ export const ROUTES: Record<Lang, Record<PageId, string>> = {
   en: { home: "/en/", menu: "/en/menu/", origins: "/en/origins/", reservation: "/en/reservation/" },
 };
 
+/** Query parameter that preselects a seat on the reservation page (customer-facing, so in the page language). */
+export const SEAT_PARAM: Record<Lang, string> = { pl: "miejsce", en: "seat" };
+
 export const UI = {
   pl: {
     skip: "Przejdź do treści",

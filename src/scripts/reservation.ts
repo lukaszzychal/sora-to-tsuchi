@@ -1,10 +1,12 @@
 // Reservation page: one store drives the date list, the 2D seat map, the summary and the 360° seat view.
 import {
   bookableDates,
+  firstFreeEvening,
   buildMessage,
   formatDate,
   occupiedSeats,
   nextBlock,
+  parseSeat,
   pickSeats,
   quote,
   suggestSeats,
@@ -14,9 +16,10 @@ import {
   type PairingId,
   type SeatingId,
 } from "../domain/booking";
-import { zoneOf, type Lang } from "../domain/restaurant";
+import { SEATINGS, zoneOf, type Lang } from "../domain/restaurant";
 import { createStore } from "../domain/store";
 import { RESERVATION_COPY } from "../i18n/reservation";
+import { SEAT_PARAM } from "../i18n/ui";
 import type { RoomHandle } from "./panorama";
 
 interface SeatState {
@@ -27,6 +30,8 @@ interface SeatState {
   pairing: PairingId;
   occupied: number[];
   notice: string;
+  /** Information that does not block booking, e.g. why the date changed. */
+  hint: string;
 }
 
 const form = document.querySelector<HTMLFormElement>("#booking");
@@ -65,6 +70,7 @@ function initReservation(form: HTMLFormElement) {
     seats: suggestSeats(initialOccupied, initialParty) ?? [],
     pairing: formValue("pairing") as PairingId,
     notice: "",
+    hint: "",
   });
 
   /** Keeps the chosen seats when still free, otherwise suggests the best free block. */
@@ -74,14 +80,14 @@ function initReservation(form: HTMLFormElement) {
     const anchor = next.seats[0];
     const kept = anchor ? pickSeats(occupied, next.party, anchor) : null;
     const seats = kept?.ok ? kept.seats : suggestSeats(occupied, next.party) ?? [];
-    store.set({ ...patch, occupied, seats, notice: seats.length ? "" : t.noRoomAtAll });
+    store.set({ ...patch, occupied, seats, hint: "", notice: seats.length ? "" : t.noRoomAtAll });
   }
 
   function choose(seat: number) {
     const { occupied, party } = store.get();
     const result = pickSeats(occupied, party, seat);
-    if (result.ok) store.set({ seats: result.seats, notice: "" });
-    else store.set({ notice: result.reason === "seat-taken" ? t.seatTakenMsg : t.noRoomMsg(party) });
+    if (result.ok) store.set({ seats: result.seats, notice: "", hint: "" });
+    else store.set({ hint: "", notice: result.reason === "seat-taken" ? t.seatTakenMsg : t.noRoomMsg(party) });
   }
 
   dateSelect.addEventListener("change", () => refreshAvailability({ date: dateSelect.value }));
@@ -110,7 +116,7 @@ function initReservation(form: HTMLFormElement) {
       button.setAttribute("aria-label", `${t.seat} ${pad(seat)}, ${stateWord}${zone ? `, ${zone.name[lang]}` : ""}`);
     }
     const list = state.seats.map(pad).join(", ");
-    status.textContent = state.notice || (state.seats.length ? t.chosen(list) : t.noSeat);
+    status.textContent = state.notice || [state.hint, state.seats.length ? t.chosen(list) : t.noSeat].filter(Boolean).join(" ");
     const zone = state.seats[0] ? zoneOf(state.seats[0]) : undefined;
     zoneView.textContent = zone && !state.notice ? `${zone.name[lang]}. ${zone.view[lang]}` : "";
   });
@@ -131,6 +137,32 @@ function initReservation(form: HTMLFormElement) {
     sum("total").forEach((el) => (el.textContent = money(price.total)));
     sum("total-bar").forEach((el) => (el.textContent = money(price.total)));
   });
+
+  // A seat linked from the home page (?miejsce=7): keep that seat and, if it is taken, move to the nearest free evening.
+  const linked = parseSeat(new URLSearchParams(window.location.search).get(SEAT_PARAM[lang]));
+  if (linked) {
+    const { party, seating } = store.get();
+    const otherSeating = SEATINGS.find((s) => s.id !== seating)!.id;
+    const evenings = dates.flatMap((date) => [{ date, seating }, { date, seating: otherSeating }]);
+    const found = firstFreeEvening(linked, party, evenings, occupiedSeats);
+    if (!found) {
+      store.set({ notice: t.linkedNever(pad(linked)), hint: "" });
+    } else {
+      const moved = found.date !== store.get().date || found.seating !== seating;
+      dateSelect.value = found.date;
+      const radio = form.querySelector<HTMLInputElement>(`input[name="seating"][value="${found.seating}"]`);
+      if (radio) radio.checked = true;
+      const time = SEATINGS.find((s) => s.id === found.seating)!.time;
+      store.set({
+        date: found.date,
+        seating: found.seating,
+        occupied: occupiedSeats(found.date, found.seating),
+        seats: found.seats,
+        notice: "",
+        hint: moved ? t.linkedMoved(pad(linked), `${formatDate(found.date, lang)}, ${time}`) : "",
+      });
+    }
+  }
 
   // 360° seat view, loaded only on request
   initRoom(store, t);
@@ -237,7 +269,7 @@ function initRoom(
   const step = (direction: 1 | -1) => {
     const { occupied, party, seats } = store.get();
     const block = nextBlock(occupied, party, seats.length ? seats : [focusSeat(store.get())], direction);
-    if (block) store.set({ seats: block, notice: "" });
+    if (block) store.set({ seats: block, notice: "", hint: "" });
   };
   document.querySelector("[data-room-prev]")!.addEventListener("click", () => step(-1));
   document.querySelector("[data-room-next]")!.addEventListener("click", () => step(1));

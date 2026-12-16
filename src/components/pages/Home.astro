@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import Photo from "../Photo.astro";
 import { COURSES, OMAKASE_PRICE_PLN, PAIRINGS, RESTAURANT, REVIEWS, SEAT_COUNT, CANCEL_HOURS, type Lang } from "../../domain/restaurant";
-import { ROUTES } from "../../i18n/ui";
+import { ROUTES, SEAT_PARAM } from "../../i18n/ui";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,6 +23,7 @@ const c = {
     theatreP: [
       `Przy ladzie z jednego pnia hinoki jest ${SEAT_COUNT} miejsc i żadnych stolików. ${RESTAURANT.chef} przygotowuje każde danie przed tobą i podaje je prosto z deski.`,
       "Każde miejsce widzi co innego: grill z węglem, ryż, krojenie ryby albo ubijanie matchy. Dlatego miejsce wybierasz sam, zanim przyjdziesz.",
+      "Kolacja ma pięć części, jak przedstawienie: od małych przystawek, przez surowe ryby, grill i nigiri, do zupy i herbaty.",
     ],
     facts: [
       [String(SEAT_COUNT), "miejsc przy ladzie"],
@@ -30,6 +31,8 @@ const c = {
       ["2", "tury: 17:30 i 20:30"],
     ],
     seeSeats: "Zobacz widok z miejsc (360°)",
+    stripLabel: "Wybierz miejsce przy ladzie",
+    seatLink: (n: string) => `Miejsce ${n}, zarezerwuj`,
     chefAlt: "Szef kuchni przy ladzie z hinoki, w tle półmrok sali",
     dishesLabel: "Ta pora roku",
     dishesH2: "Trzy z osiemnastu dań tego wieczoru",
@@ -62,6 +65,7 @@ const c = {
     theatreP: [
       `There are ${SEAT_COUNT} seats at a counter cut from a single hinoki trunk, and no tables. ${RESTAURANT.chef} prepares every course in front of you and serves it straight from the board.`,
       "Each seat sees something different: the charcoal grill, the rice, the fish being sliced or matcha being whisked. That is why you choose your seat before you arrive.",
+      "Dinner has five parts, like a play: from small starters, through raw fish, the grill and nigiri, to soup and tea.",
     ],
     facts: [
       [String(SEAT_COUNT), "counter seats"],
@@ -69,6 +73,8 @@ const c = {
       ["2", "seatings: 17:30 and 20:30"],
     ],
     seeSeats: "See the view from the seats (360°)",
+    stripLabel: "Choose a seat at the counter",
+    seatLink: (n: string) => `Seat ${n}, book it`,
     chefAlt: "The chef at the hinoki counter, the room dim behind him",
     dishesLabel: "This season",
     dishesH2: "Three of tonight's eighteen courses",
@@ -124,9 +130,14 @@ const c = {
       </div>
       <div class="theatre-media" data-reveal>
         <Photo name="counter-chef" alt={c.chefAlt} sizes="(min-width: 1024px) 50vw, 100vw" />
-        <ol class="seat-strip" aria-hidden="true">
-          {Array.from({ length: SEAT_COUNT }, (_, i) => <li>{pad(i + 1)}</li>)}
-        </ol>
+        <nav class="seat-strip" aria-labelledby="seat-strip-label">
+          <ol>
+            {Array.from({ length: SEAT_COUNT }, (_, i) => (
+              <li><a href={`${r.reservation}?${SEAT_PARAM[lang]}=${i + 1}#sala`} aria-label={c.seatLink(pad(i + 1))}>{pad(i + 1)}</a></li>
+            ))}
+          </ol>
+          <p class="seat-strip-label" id="seat-strip-label">{c.stripLabel}</p>
+        </nav>
       </div>
     </div>
   </section>
@@ -227,8 +238,11 @@ const c = {
   .facts dt { font: 300 40px/1 var(--serif); color: var(--hinoki); }
   .facts dd { margin: 6px 0 0; font-size: 13px; color: var(--paper-muted); }
   .theatre-media { position: relative; }
-  .seat-strip { list-style: none; margin: 0; padding: 14px 0 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; border-top: 3px solid var(--hinoki-deep); }
-  .seat-strip li { text-align: center; font: 600 11px/1 var(--sans); color: var(--stone); letter-spacing: 0.06em; }
+  .seat-strip { border-top: 3px solid var(--hinoki-deep); padding-top: 6px; }
+  .seat-strip ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+  .seat-strip a { display: block; min-height: 44px; padding: 16px 0; text-align: center; font: 600 12px/1 var(--sans); color: var(--paper-muted); letter-spacing: 0.06em; text-decoration: none; border-radius: 2px; transition: color 160ms, background-color 160ms; }
+  .seat-strip a:hover, .seat-strip a:focus-visible { color: var(--ink); background: var(--hinoki); }
+  .seat-strip-label { margin: 6px 0 0; text-align: center; font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); }
   @media (min-width: 1024px) { .theatre { grid-template-columns: 5fr 6fr; gap: 88px; align-items: center; } }
 
   .dishes-section { border-top: 1px solid var(--ink-line); }
