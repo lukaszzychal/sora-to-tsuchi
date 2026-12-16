@@ -4,7 +4,9 @@ import {
   buildMessage,
   isOpenDay,
   occupiedSeats,
+  firstFreeEvening,
   nextBlock,
+  parseSeat,
   pickSeats,
   quote,
   suggestSeats,
@@ -158,5 +160,44 @@ describe("nextBlock (← / → beside the seat view)", () => {
 
   it("returns null when no other block fits", () => {
     expect(nextBlock([1, 2, 3, 4, 6, 7, 8, 9, 10], 1, [5], 1)).toBeNull();
+  });
+});
+
+describe("firstFreeEvening (a seat linked from the home page)", () => {
+  const slots = [
+    { date: "2026-12-17", seating: "late" as const },
+    { date: "2026-12-17", seating: "early" as const },
+    { date: "2026-12-18", seating: "late" as const },
+  ];
+  const occupancy = (table: Record<string, number[]>) => (date: string, seating: string) => table[`${date} ${seating}`] ?? [];
+
+  it("keeps the first evening when the seat is free", () => {
+    const result = firstFreeEvening(7, 1, slots, occupancy({}));
+    expect(result).toEqual({ date: "2026-12-17", seating: "late", seats: [7] });
+  });
+
+  it("moves to the next evening when the seat is taken", () => {
+    const result = firstFreeEvening(7, 1, slots, occupancy({ "2026-12-17 late": [7], "2026-12-17 early": [7] }));
+    expect(result).toEqual({ date: "2026-12-18", seating: "late", seats: [7] });
+  });
+
+  it("skips an evening where the seat is free but the party cannot sit together", () => {
+    const result = firstFreeEvening(7, 2, slots, occupancy({ "2026-12-17 late": [6, 8] }));
+    expect(result).toEqual({ date: "2026-12-17", seating: "early", seats: [7, 8] });
+  });
+
+  it("returns null when the seat is never free", () => {
+    expect(firstFreeEvening(7, 1, slots, () => [7])).toBeNull();
+  });
+});
+
+describe("parseSeat (seat number from the address)", () => {
+  it("accepts 1 to 10", () => {
+    expect(parseSeat("7")).toBe(7);
+    expect(parseSeat("10")).toBe(10);
+  });
+
+  it("rejects anything else", () => {
+    for (const value of [null, "", "0", "11", "7.5", "07a", "-3", "abc"]) expect(parseSeat(value)).toBeNull();
   });
 });

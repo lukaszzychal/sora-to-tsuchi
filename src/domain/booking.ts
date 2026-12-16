@@ -211,3 +211,33 @@ export function buildMessage(draft: BookingDraft, lang: Lang): string {
         ];
   return lines.filter(Boolean).join("\n");
 }
+
+/** A seat number from the address (?miejsce=7), or null when it is not a real seat. */
+export function parseSeat(value: string | null): number | null {
+  if (!value || !/^\d{1,2}$/.test(value)) return null;
+  const seat = Number(value);
+  return seat >= 1 && seat <= SEAT_COUNT ? seat : null;
+}
+
+export interface Evening {
+  date: string;
+  seating: SeatingId;
+}
+
+/**
+ * The first evening, in the given order, when this seat is free for the whole party.
+ * Used when a guest arrives from a seat link on the home page: if the seat is taken on the
+ * default evening, the page moves to the nearest one instead of silently offering another seat.
+ */
+export function firstFreeEvening(
+  seat: number,
+  party: number,
+  evenings: readonly Evening[],
+  occupiedFor: (date: string, seating: SeatingId) => readonly number[],
+): (Evening & { seats: number[] }) | null {
+  for (const evening of evenings) {
+    const result = pickSeats(occupiedFor(evening.date, evening.seating), party, seat);
+    if (result.ok) return { ...evening, seats: result.seats };
+  }
+  return null;
+}
