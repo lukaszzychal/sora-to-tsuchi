@@ -143,7 +143,7 @@ export interface SeatZone {
   view: Localized;
 }
 
-/** What a guest sees from each part of the counter (used by the 2D map and the 3D room). */
+/** What a guest sees from each part of the counter (used by the 2D map and the 360° seat view). */
 export const SEAT_ZONES: readonly SeatZone[] = [
   { seats: [1, 2], name: { pl: "Przy ogniu", en: "By the fire" }, view: { pl: "Grill z binchotanem na wyciągnięcie ręki. Najcieplej i najgłośniej.", en: "The binchotan grill within reach. The warmest and liveliest spot." } },
   { seats: [3, 4], name: { pl: "Przy ryżu", en: "By the rice" }, view: { pl: "Widzisz, jak szef doprawia ryż octem i formuje nigiri.", en: "Watch the chef season the rice and shape each nigiri." } },

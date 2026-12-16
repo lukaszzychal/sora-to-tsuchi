@@ -11,7 +11,7 @@ Part of the portfolio series "From a business card site to SaaS". The brand, peo
 - Four pages in Polish and English: home, the 18-course menu, people and origins, reservation.
 - Reservation: date (open days only, computed in the browser), seating, party of 1–4, a 2D seat map and an optional 360° view from the chosen seat. They share one store, so switching seats in the view updates the map and the summary.
 - Seat rules: a party sits together; a click on a seat at the end of the counter slides the block inwards; taken seats are refused with a reason. Each part of the counter has a description of what you see from it (grill, rice, chef, fish case, tea).
-- The 3D room is built in code (no external models), loads only on request (about 136 KB gzip), renders only while something moves, respects `prefers-reduced-motion` and falls back to a photo without WebGL.
+- The 360° seat view loads only on request (about 2 KB of script plus one 70–90 KB panorama), draws only when something changes, works with drag, wheel and arrow keys, respects `prefers-reduced-motion` and falls back to a still render without WebGL.
 - No backend in R1: the booking ends as a ready message the guest can copy. Live availability and a Stripe test-mode deposit come in R2.
 
 ## Stack

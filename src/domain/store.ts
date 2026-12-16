@@ -1,4 +1,4 @@
-// Tiny observable store: one booking state shared by the 2D seat map, the 3D room and the form.
+// Tiny observable store: one booking state shared by the 2D seat map, the 360° seat view and the form.
 
 export interface Store<T> {
   get(): T;

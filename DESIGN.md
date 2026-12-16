@@ -9,7 +9,7 @@
 - **Odważny element na każdej stronie (tylko jeden):**
   - główna: duże pionowe kanji 空と土 wychodzące poza siatkę, nachodzące na zdjęcie lady (wyłom z siatki);
   - menu: 18 dużych numerów dań jako oś wieczoru („akt” 01–18), reszta skromna;
-  - rezerwacja: sala 3D z przelotem kamery na wybrane miejsce.
+  - rezerwacja: widok 360° z wybranego miejsca (panoramy z Blendera, ADR 0002).
 
 ### Referencje (obejrzane 2026-12-14, zrzuty 390 i 1440 px)
 
@@ -58,7 +58,7 @@ Złoto ze Stitcha (`#E9C349`) usunięte: konkurowało z hinoki i dawało efekt �
 ### Zaokrąglenia i linie
 
 - Zaokrąglenia: `0` (zdjęcia, sekcje), `2px` (pola, przyciski), `999px` tylko dla znaczników miejsc na mapie. Nic innego.
-- Linie: 1 px `stone` z 30% krycia jako podział; bez cieni dekoracyjnych (wyjątek: sala 3D ma własne światło).
+- Linie: 1 px `stone` z 30% krycia jako podział; bez cieni dekoracyjnych (wyjątek: panoramy sali mają własne światło).
 
 ### Faktura
 
@@ -67,7 +67,7 @@ Złoto ze Stitcha (`#E9C349`) usunięte: konkurowało z hinoki i dawało efekt �
 ## Ruch
 
 - **Krzywa marki „kurtyna”:** `cubic-bezier(0.65, 0, 0.35, 1)`; wejścia elementów `cubic-bezier(0.16, 1, 0.3, 1)`.
-- **Czasy:** 160 ms (stan przycisku), 480 ms (pojawienie treści), 900 ms (zmiana sceny), 1600 ms (przelot kamery w sali 3D).
+- **Czasy:** 160 ms (stan przycisku), 480 ms (pojawienie treści), 900 ms (zmiana sceny), 450 ms (przenikanie panoram przy zmianie miejsca).
 - **Zasada:** ruch tylko wtedy, gdy coś „wchodzi na scenę” lub gość coś wybrał. Treść odsłania się jak kurtyna (maska z boku lub z góry), nie wszystko wjeżdża z dołu. Tylko `transform` i `opacity`.
 - **Efekt-bohater:** na głównej światło „zapala się” na ladzie (rozjaśnienie maski na zdjęciu); w rezerwacji przelot kamery na miejsce.
 - **`prefers-reduced-motion`:** brak przelotów i masek; zmiany natychmiastowe lub krótkie przenikanie 120 ms.
@@ -76,8 +76,8 @@ Złoto ze Stitcha (`#E9C349`) usunięte: konkurowało z hinoki i dawało efekt �
 
 - **Przycisk główny:** tło `hinoki-deep`, tekst `ink`, wersaliki 12 px, rozstrzelenie 0,14 em, wys. ≥ 48 px, zaokrąglenie 2 px. Jeden na ekran.
 - **Pasek akcji na telefonie:** stały u dołu, „Wybierz miejsce” + data następnej wolnej tury.
-- **Mapa miejsc 2D:** łuk lady z 10 miejscami (przyciski z numerem i stanem słownie: wolne/zajęte/wybrane), obsługa strzałkami, `aria-pressed`; to samo źródło stanu co sala 3D.
-- **Sala 3D:** wyłącznie po kliknięciu „Zobacz z tego miejsca”; ciepłe światło nad ladą, reszta sali w półmroku (metafora teatru); przyciski „poprzednie / następne miejsce”, „wróć do mapy”.
+- **Mapa miejsc 2D:** łuk lady z 10 miejscami (przyciski z numerem i stanem słownie: wolne/zajęte/wybrane), obsługa strzałkami, `aria-pressed`; to samo źródło stanu co widok 360°.
+- **Widok 360°:** wyłącznie po kliknięciu „Zobacz widok z tego miejsca”; panorama z Blendera, ciepłe światło nad ladą, reszta sali w półmroku (metafora teatru); przyciski „poprzednie / następne miejsce”, przeciąganie, kółko, strzałki.
 
 ## Teksty (ton)
 

@@ -132,7 +132,7 @@ function initReservation(form: HTMLFormElement) {
     sum("total-bar").forEach((el) => (el.textContent = money(price.total)));
   });
 
-  // 3D room, loaded only on request
+  // 360° seat view, loaded only on request
   initRoom(store, t);
 
   // Submit
