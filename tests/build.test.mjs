@@ -54,3 +54,16 @@ test("every seat has its panorama", () => {
     assert.ok(existsSync(new URL(`../dist/panoramas/${name}`, import.meta.url)), name);
   }
 });
+
+test("unknown URLs get a real 404 page (Pages serves dist/404.html with status 404)", () => {
+  const file = new URL("../dist/404.html", import.meta.url);
+  assert.ok(existsSync(file), "dist/404.html");
+  const html = readFileSync(file, "utf8");
+  assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(html, /<html lang="pl"/);
+  assert.match(html, /href="\/"/);
+  assert.match(html, /href="\/en\/"/);
+  assert.doesNotMatch(html, /rel="canonical"/);
+  const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].filter((m) => m[1].trim());
+  assert.equal(inline.length, 0);
+});

@@ -11,11 +11,11 @@ import serifLatin from "@fontsource/noto-serif/files/noto-serif-latin-300-normal
 import serifLatinExt from "@fontsource/noto-serif/files/noto-serif-latin-ext-300-normal.woff2?url";
 import type { Lang } from "../domain/restaurant";
 import { RESTAURANT } from "../domain/restaurant";
-import { ROUTES, UI, type PageId } from "../i18n/ui";
+import { ROUTES, UI, type LayoutPage } from "../i18n/ui";
 
 interface Props {
   lang: Lang;
-  page: PageId;
+  page: LayoutPage;
   showActionBar?: boolean;
 }
 
@@ -23,8 +23,10 @@ const { lang, page, showActionBar = true } = Astro.props;
 const t = UI[lang];
 const other: Lang = lang === "pl" ? "en" : "pl";
 const meta = t.meta[page];
-const canonical = new URL(ROUTES[lang][page], Astro.site);
-const alternate = (l: Lang) => new URL(ROUTES[l][page], Astro.site).href;
+// The 404 page is served at any unknown URL, so it has no canonical address or language alternates.
+const route = page === "notFound" ? undefined : (l: Lang) => ROUTES[l][page];
+const canonical = route && new URL(route(lang), Astro.site);
+const alternate = (l: Lang) => route && new URL(route(l), Astro.site).href;
 const hubUrl = lang === "pl" ? "https://lukaszzychal.dev/pl/od-wizytowki-do-saas/" : "https://lukaszzychal.dev/en/od-wizytowki-do-saas/";
 ---
 
@@ -36,10 +38,16 @@ const hubUrl = lang === "pl" ? "https://lukaszzychal.dev/pl/od-wizytowki-do-saas
     <meta name="robots" content="noindex, nofollow" />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
-    <link rel="canonical" href={canonical.href} />
-    <link rel="alternate" hreflang="pl" href={alternate("pl")} />
-    <link rel="alternate" hreflang="en" href={alternate("en")} />
-    <link rel="alternate" hreflang="x-default" href={alternate("pl")} />
+    {
+      canonical && (
+        <>
+          <link rel="canonical" href={canonical.href} />
+          <link rel="alternate" hreflang="pl" href={alternate("pl")} />
+          <link rel="alternate" hreflang="en" href={alternate("en")} />
+          <link rel="alternate" hreflang="x-default" href={alternate("pl")} />
+        </>
+      )
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
     {lang === "pl" && <link rel="preload" href={serifLatinExt} as="font" type="font/woff2" crossorigin />}
@@ -64,7 +72,7 @@ const hubUrl = lang === "pl" ? "https://lukaszzychal.dev/pl/od-wizytowki-do-saas
           <a href={ROUTES[lang].origins} aria-current={page === "origins" ? "page" : undefined}>{t.nav.origins}</a>
           <a href={ROUTES[lang].reservation} aria-current={page === "reservation" ? "page" : undefined}>{t.nav.reservation}</a>
         </nav>
-        <a class="lang" href={ROUTES[other][page]} hreflang={other} lang={other} aria-label={`${other.toUpperCase()}: ${t.langSwitchLabel}`}>
+        <a class="lang" href={route ? route(other) : ROUTES[other].home} hreflang={other} lang={other} aria-label={`${other.toUpperCase()}: ${t.langSwitchLabel}`}>
           {other.toUpperCase()}
         </a>
       </div>

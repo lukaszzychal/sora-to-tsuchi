@@ -1,6 +1,8 @@
 import type { Lang } from "../domain/restaurant";
 
 export type PageId = "home" | "menu" | "origins" | "reservation";
+/** Pages that have a URL in both languages, plus the shared "not found" page (dist/404.html). */
+export type LayoutPage = PageId | "notFound";
 
 export const ROUTES: Record<Lang, Record<PageId, string>> = {
   pl: { home: "/", menu: "/menu/", origins: "/pochodzenie/", reservation: "/rezerwacja/" },
@@ -29,6 +31,7 @@ export const UI = {
       menu: { title: "Menu: 18 dań omakase | Sora to Tsuchi", description: "Osiemnaście dań w pięciu aktach: otwarcie, morze, ogień, nigiri i zamknięcie. Menu zmienia się z porą roku." },
       origins: { title: "Ludzie i pochodzenie | Sora to Tsuchi", description: "Skąd pochodzą noże, ceramika, ryby, wasabi i herbata, które trafiają na ladę." },
       reservation: { title: "Rezerwacja miejsca przy ladzie | Sora to Tsuchi", description: "Wybierz datę, turę i miejsce przy ladzie. Zobacz widok 360° z miejsca przed rezerwacją." },
+      notFound: { title: "Nie znaleziono strony | Sora to Tsuchi", description: "Tej strony nie ma. Wróć na stronę główną albo wybierz miejsce przy ladzie." },
     },
   },
   en: {
@@ -49,6 +52,7 @@ export const UI = {
       menu: { title: "Menu: 18 omakase courses | Sora to Tsuchi", description: "Eighteen courses in five acts: opening, sea, fire, nigiri and closing. The menu follows the seasons." },
       origins: { title: "People and origins | Sora to Tsuchi", description: "Where the knives, ceramics, fish, wasabi and tea on our counter come from." },
       reservation: { title: "Book a counter seat | Sora to Tsuchi", description: "Pick a date, a seating and a seat at the counter. See the 360° view from your seat before you book." },
+      notFound: { title: "Page not found | Sora to Tsuchi", description: "This page does not exist. Go back to the home page or choose a seat at the counter." },
     },
   },
 } as const;
