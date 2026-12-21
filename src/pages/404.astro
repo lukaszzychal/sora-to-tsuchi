@@ -1,0 +1,29 @@
+---
+// Cloudflare Pages serves dist/404.html with HTTP 404 for every unknown URL (no SPA fallback).
+// One shared page in the default language (Polish) with a link to the English home page.
+import Base from "../layouts/Base.astro";
+import { ROUTES } from "../i18n/ui";
+---
+
+<Base lang="pl" page="notFound" showActionBar={false}>
+  <section class="not-found">
+    <div class="wrap">
+      <p class="label">Błąd 404</p>
+      <h1 class="h1">Tej strony nie ma przy naszej ladzie</h1>
+      <p class="lead">Adres mógł się zmienić albo zawiera literówkę. Wróć na stronę główną albo od razu wybierz miejsce.</p>
+      <p class="actions">
+        <a class="btn" href={ROUTES.pl.home}>Strona główna</a>
+        <a class="btn btn-ghost" href={ROUTES.pl.reservation}>Rezerwacja</a>
+      </p>
+      <p class="lead" lang="en">Page not found. <a href={ROUTES.en.home}>Go to the English home page</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found { padding: 112px 0 64px; min-height: 70vh; }
+  .not-found .wrap { display: grid; gap: 20px; justify-items: start; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .not-found [lang="en"] a { color: var(--hinoki); }
+  @media (min-width: 1024px) { .not-found { padding: 160px 0 96px; } }
+</style>

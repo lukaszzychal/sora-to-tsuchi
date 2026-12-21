@@ -45,8 +45,10 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
 
-      - name: Dependency audit
-        run: make audit
+      # Runs npm audit directly: `make audit` ends its npm line with `|| true`, so a high
+      # advisory would never fail CI. One step per lockfile directory (only the root here).
+      - name: Dependency audit (production)
+        run: npm audit --omit=dev --audit-level=high
 
   # Enable per project once a build/preview URL exists:
   # lighthouse (włącz, gdy projekt ma build i skrypt `npm run preview`; konfiguracja w lighthouserc.json):
